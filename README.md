@@ -1,5 +1,11 @@
 # Skylantern — Dawn Ring Run
 
+[![make.fun · best-flight-game-20261219-1200](https://make.fun/badge/best-flight-game-20261219-1200.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
+[![rank](https://make.fun/badge/best-flight-game-20261219-1200/muhammadthofikurrohman-cyber/skylantern-best-flight-game-20261219/rank.svg)](https://make.fun/bounty/best-flight-game-20261219-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
+[![reward](https://make.fun/badge/best-flight-game-20261219-1200/muhammadthofikurrohman-cyber/skylantern-best-flight-game-20261219/reward.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
+
+Entered in the [make.fun best flight game bounty](https://make.fun/bounty/best-flight-game-20261219-1200).
+
 A cover-first flight game for the make.fun "best flight game" bounty.
 Fly a hand-built prop plane over a procedural dawn island, thread 8 gold
 rings in order, then land on the strip before the fuel runs dry.
