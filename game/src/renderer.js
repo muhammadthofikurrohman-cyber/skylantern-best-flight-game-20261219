@@ -184,11 +184,11 @@ export class Renderer {
       eye = [flight.pos[0] + Math.sin(a) * 34, flight.pos[1] + 9, flight.pos[2] + Math.cos(a) * 34];
       center = flight.pos;
     } else {
-      // Chase: directly behind the tail, aligned with the flight direction
-      // (no yaw offset), looking slightly up so the plane sits low-centre
-      // at <=20% of frame width and the dawn sky fills the top half.
-      eye = transformPoint(m, [0, 5.6, 42]);
-      center = transformPoint(m, [0, 12.0, -40]);
+      // Chase: close behind the tail so the plane reads as the hero of
+      // the frame (~28% of frame width), aligned with flight direction,
+      // looking slightly up so dawn sky and the gold ring fill the top.
+      eye = transformPoint(m, [0, 4.4, 29]);
+      center = transformPoint(m, [0, 9.5, -40]);
       const rolledUp = transformPoint(m, [0, 10, 0]).map((v, i) => v - flight.pos[i]);
       up = [rolledUp[0] * 0.35, 10 + rolledUp[1] * 0.2, rolledUp[2] * 0.35];
     }

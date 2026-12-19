@@ -23,6 +23,14 @@ export function newFlight(preset = COURSE.start) {
     state: preset.state || 'flying', // flying | landed | crashed | finished
     message: preset.message || '',
     stall: false,
+    // Initial crosswind matches stepFlight's gust formula at preset time,
+    // so deterministic shots show the same wind chip as live flight.
+    wind: (() => {
+      const t = preset.time || 0;
+      const gust = 0.85 + 0.3 * Math.sin(t * 0.23) + 0.18 * Math.sin(t * 0.71 + 1.7);
+      const strength = (2.2 + Math.min(3.2, preset.y / 55)) * gust;
+      return [Math.cos(0.9) * strength, Math.sin(0.9) * strength];
+    })(),
     verticalSpeed: 0,
     // Angular rates and spooled power: controls accelerate these, they
     // decay with damping, so the plane answers like mass, not a cursor.
@@ -80,11 +88,19 @@ export function stepFlight(s, input, dt) {
 
   s.stall = s.speed < TUNING.stallSpeed;
   const sink = s.stall ? (TUNING.stallSpeed - s.speed) * 0.55 : 0;
+  // Dawn crosswind: a steady sea breeze plus slow gusts, stronger with
+  // altitude. It drifts the airframe sideways, so ring approaches and
+  // the final landing need a crab angle, not just pointing at the target.
+  const gust = 0.85 + 0.3 * Math.sin(s.time * 0.23) + 0.18 * Math.sin(s.time * 0.71 + 1.7);
+  // Wind gradient: calm in the flare, full breeze at cruise altitude.
+  const windStrength = (2.2 + Math.min(3.2, s.pos[1] / 55)) * gust
+    * Math.max(0.12, Math.min(1, s.pos[1] / 70));
+  s.wind = [Math.cos(0.9) * windStrength, Math.sin(0.9) * windStrength];
   const fwd = forwardFrom(s.yaw, s.pitch);
   const prev = [...s.pos];
-  s.pos[0] += fwd[0] * s.speed * dt;
+  s.pos[0] += (fwd[0] * s.speed + s.wind[0]) * dt;
   s.pos[1] += (fwd[1] * s.speed - sink) * dt;
-  s.pos[2] += fwd[2] * s.speed * dt;
+  s.pos[2] += (fwd[2] * s.speed + s.wind[1]) * dt;
   s.verticalSpeed = dt > 0 ? (s.pos[1] - prev[1]) / dt : 0;
   s.pos[1] = Math.min(s.pos[1], 620);
 

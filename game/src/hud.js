@@ -73,7 +73,7 @@ export function drawHud(canvas, flight, ui) {
 function drawTopBar(ctx, W, flight, ui, u) {
   panel(ctx, 18 * u, 16 * u, 330 * u, 64 * u);
   text(ctx, 'SKYLANTERN', 36 * u, 38 * u, 25 * u, GOLD, 'left', 800);
-  text(ctx, 'DAWN RING RUN', 36 * u, 63 * u, 15 * u, DIM, 'left', 600);
+  text(ctx, 'DAWN RING RUN · CROSSWIND · GRADED LANDING', 36 * u, 63 * u, 14 * u, DIM, 'left', 600);
   const mins = Math.floor(flight.time / 60), secs = Math.floor(flight.time % 60);
   panel(ctx, W - 348 * u, 16 * u, 330 * u, 64 * u);
   text(ctx, `SCORE ${flight.score}`, W - 36 * u, 38 * u, 25 * u, INK, 'right', 800);
@@ -105,6 +105,15 @@ function drawCompass(ctx, W, flight, u) {
   ctx.moveTo(W / 2 - 8 * u, y + 2 * u); ctx.lineTo(W / 2 + 8 * u, y + 2 * u); ctx.lineTo(W / 2, y + 13 * u);
   ctx.closePath(); ctx.fillStyle = GOLD; ctx.fill();
   text(ctx, `${String(Math.round(hdg) % 360).padStart(3, '0')}°`, W / 2, y + 62 * u, 19 * u, INK, 'center', 800);
+  // Crosswind chip: live gust strength so the pilot can crab the approach.
+  const windKt = Math.round(Math.hypot(flight.wind?.[0] || 0, flight.wind?.[1] || 0) * 1.94);
+  if (windKt > 0) {
+    const label = `WIND ${windKt} KT`;
+    ctx.font = `700 ${13 * u}px system-ui, sans-serif`;
+    const cw = ctx.measureText(label).width + 24 * u;
+    panel(ctx, W / 2 - cw / 2, y + 72 * u, cw, 24 * u, 12 * u);
+    text(ctx, label, W / 2, y + 88 * u, 13 * u, TEAL, 'center', 700);
+  }
 }
 
 function drawTape(ctx, x, cy, value, label, step, u, color, right = false) {

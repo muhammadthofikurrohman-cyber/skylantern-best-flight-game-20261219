@@ -158,6 +158,7 @@ export function buildWorldMesh() {
   buildRunway(quad, tri);
   buildTrees(tri, quad);
   buildVillage(quad, tri);
+  buildLandmarks(tri, quad);
   buildClouds(tri);
   return new Float32Array(verts);
 }
@@ -293,6 +294,67 @@ function buildVillage(quad, tri) {
     }
   }
   quad([lx - 3, lh + 35, lz - 3], [lx - 3, lh + 39, lz - 3], [lx + 3, lh + 39, lz - 3], [lx + 3, lh + 35, lz - 3], lit);
+}
+
+function buildLandmarks(tri, quad) {
+  // Patchwork farm fields on the low western ground the dawn course
+  // crosses first: gold, green and ploughed plots following the terrain,
+  // so the lower frame reads as lived-in land, not one flat green wash.
+  const rand = seededRandom(20261220);
+  const crops = [[0.86, 0.68, 0.30], [0.30, 0.62, 0.26], [0.55, 0.42, 0.24],
+    [0.72, 0.78, 0.34], [0.24, 0.54, 0.30]];
+  for (let i = 0; i < 170; i++) {
+    const x = -860 + rand() * 980, z = -460 + rand() * 980;
+    const w = 70 + rand() * 110, d = 55 + rand() * 90;
+    const corners = [[x, z], [x + w, z], [x + w, z + d], [x, z + d]];
+    const hs = corners.map(([cx, cz]) => terrainHeight(cx, cz));
+    if (hs.some((h) => h < 6 || h > 62)) continue;
+    if (x + w > -90 && x < 90 && z + d > 90 && z < 520) continue; // keep the strip clear
+    if (Math.max(...hs) - Math.min(...hs) > 16) continue;
+    const c = crops[i % crops.length];
+    quad([x, hs[0] + 0.5, z], [x + w, hs[1] + 0.5, z],
+      [x + w, hs[2] + 0.5, z + d], [x, hs[3] + 0.5, z + d], c);
+  }
+  // Sailboats heading out at dawn: white sails on the southern sea.
+  for (let i = 0; i < 14; i++) {
+    const x = -750 + rand() * 1300, z = 640 + rand() * 420;
+    if (terrainHeight(x, z) > 1) continue;
+    const s = 7 + rand() * 6, hull = [0.45, 0.20, 0.14], sail = [0.97, 0.94, 0.86];
+    quad([x - s, 0.6, z - 1.6], [x + s, 0.6, z - 1.6], [x + s * 0.7, 2.2, z], [x - s * 0.7, 2.2, z], hull);
+    tri([x, 2.2, z], [x, 2.2 + s * 1.7, z], [x + s * 0.85, 2.6, z], sail);
+    tri([x, 2.2, z], [x - s * 0.7, 2.6, z], [x, 2.2 + s * 1.35, z], [0.92, 0.55, 0.30]);
+  }
+  // Two striped hot-air balloons drifting clear of the ring line: instant
+  // scale and colour against the dawn sky in every chase frame.
+  for (const [bx, by, bz, r] of [[-430, 208, -120, 24], [-150, 242, 430, 19], [520, 226, -260, 21]]) {
+    const stripes = [[0.85, 0.24, 0.20], [0.97, 0.80, 0.30], [0.10, 0.62, 0.66], [0.95, 0.92, 0.85]];
+    // Latitude bands so the envelope reads round, not as a kite diamond.
+    const bands = [[1.0, 0.0], [0.72, 0.62], [0.0, 1.0], [-0.72, 0.62], [-1.0, 0.0]];
+    for (let k = 0; k < 12; k++) {
+      const a0 = (k / 12) * Math.PI * 2, a1 = ((k + 1) / 12) * Math.PI * 2;
+      const c = stripes[k % stripes.length];
+      for (let b = 0; b < bands.length - 1; b++) {
+        const [y0, r0] = bands[b], [y1, r1] = bands[b + 1];
+        quad(
+          [bx + Math.cos(a0) * r * r0, by + y0 * r, bz + Math.sin(a0) * r * r0],
+          [bx + Math.cos(a0) * r * r1, by + y1 * r, bz + Math.sin(a0) * r * r1],
+          [bx + Math.cos(a1) * r * r1, by + y1 * r, bz + Math.sin(a1) * r * r1],
+          [bx + Math.cos(a1) * r * r0, by + y0 * r, bz + Math.sin(a1) * r * r0], c);
+      }
+    }
+    quad([bx - 3, by - r - 9, bz - 3], [bx - 3, by - r - 4, bz - 3],
+      [bx + 3, by - r - 4, bz - 3], [bx + 3, by - r - 9, bz - 3], [0.45, 0.30, 0.16]);
+  }
+  // Bird flocks: dark chevrons wheeling over the coast.
+  for (let f = 0; f < 5; f++) {
+    const fx = -650 + rand() * 1100, fy = 150 + rand() * 70, fz = -350 + rand() * 800;
+    for (let b = 0; b < 7; b++) {
+      const x = fx + (b % 4) * 14 - 20, y = fy + Math.floor(b / 4) * 6, z = fz + b * 9;
+      const c = [0.16, 0.14, 0.22];
+      tri([x - 5, y + 1.6, z], [x, y, z], [x, y - 0.8, z + 2.4], c);
+      tri([x + 5, y + 1.6, z], [x, y - 0.8, z + 2.4], [x, y, z], c);
+    }
+  }
 }
 
 function buildClouds(tri) {

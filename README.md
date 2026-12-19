@@ -1,4 +1,4 @@
-# Skylantern — Dawn Ring Run
+# Skylantern — Dawn Ring Run: 8 gold rings, gusting crosswind, stall warning and a graded runway landing over a dawn archipelago
 
 [![make.fun · best-flight-game-20261219-1200](https://make.fun/badge/best-flight-game-20261219-1200.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
 [![rank](https://make.fun/badge/best-flight-game-20261219-1200/muhammadthofikurrohman-cyber/skylantern-best-flight-game-20261219/rank.svg)](https://make.fun/bounty/best-flight-game-20261219-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
@@ -10,13 +10,18 @@ A cover-first flight game for the make.fun "best flight game" bounty.
 Fly a hand-built prop plane over a procedural dawn island, thread 8 gold
 rings in order, then land on the strip before the fuel runs dry.
 
-- **Tech**: WebGL2 world (terrain, sea, village, lighthouse, clouds — all
-  procedural, vertex-coloured, dawn fog) + Canvas2D instruments (speed and
-  altitude tapes, heading compass, throttle/fuel bars, course minimap).
+- **Tech**: WebGL2 world (volcano island, patchwork farm fields, sailboats,
+  striped hot-air balloons, bird flocks, village with lit windows,
+  lighthouse, turquoise sea with sun glitter, dawn clouds and fog — all
+  procedural, vertex-coloured) + Canvas2D instruments (speed and
+  altitude tapes, heading compass, live wind chip, throttle/fuel bars,
+  course minimap).
   No libraries, no network requests, no build step: static files in `game/`.
 - **Flight model**: angular-rate inertia with aerodynamic damping, engine
-  spool lag, induced drag in the bank, adverse yaw, throttle discipline,
-  banked turns, rudder, stall with sink, fuel burn that rises with
+  spool lag, induced drag in the bank, adverse yaw, a gusting dawn
+  crosswind with altitude gradient (crab the ring approaches and the
+  landing; live wind readout in knots), throttle discipline,
+  banked turns, rudder, stall warning with sink, fuel burn that rises with
   throttle, sequential ring detection by plane-crossing (with a spark
   burst and score popup), and a judged landing (strip, sink rate, speed,
   wings level, alignment). Crash, ditch and rough-field outcomes differ.
