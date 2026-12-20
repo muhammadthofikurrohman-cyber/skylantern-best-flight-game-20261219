@@ -239,3 +239,36 @@ export function buildRingMesh(radius, tube = 2.0) {
   }
   return new Float32Array(verts);
 }
+
+// Mail crate under a striped parachute canopy, dropped with B over a lit
+// village target ring. Amber crate, red-white canopy panels, dark lines:
+// readable against sea and fields from chase distance.
+export function buildCrateMesh() {
+  const verts = [];
+  const quad = (a, b, c, d, col, n) => {
+    for (const v of [a, b, c, a, c, d]) verts.push(v[0], v[1], v[2], col[0], col[1], col[2], n[0], n[1], n[2]);
+  };
+  const s = 1.6, h = 1.3;
+  const amber = [0.92, 0.58, 0.16], dark = [0.55, 0.32, 0.10];
+  quad([-s, -h, -s], [s, -h, -s], [s, h, -s], [-s, h, -s], amber, [0, 0, -1]);
+  quad([s, -h, s], [-s, -h, s], [-s, h, s], [s, h, s], amber, [0, 0, 1]);
+  quad([-s, -h, s], [-s, -h, -s], [-s, h, -s], [-s, h, s], dark, [-1, 0, 0]);
+  quad([s, -h, -s], [s, -h, s], [s, h, s], [s, h, -s], dark, [1, 0, 0]);
+  quad([-s, h, -s], [s, h, -s], [s, h, s], [-s, h, s], amber, [0, 1, 0]);
+  // Canopy: 12 gore panels alternating red and cream, domed above crate.
+  const seg = 12, R = 4.6, topY = 7.2, rimY = 4.4;
+  for (let i = 0; i < seg; i++) {
+    const a0 = (i / seg) * Math.PI * 2, a1 = ((i + 1) / seg) * Math.PI * 2;
+    const col = i % 2 ? [0.96, 0.90, 0.78] : [0.88, 0.22, 0.18];
+    const rim0 = [Math.cos(a0) * R, rimY, Math.sin(a0) * R];
+    const rim1 = [Math.cos(a1) * R, rimY, Math.sin(a1) * R];
+    const mid0 = [Math.cos(a0) * R * 0.55, topY - 0.7, Math.sin(a0) * R * 0.55];
+    const mid1 = [Math.cos(a1) * R * 0.55, topY - 0.7, Math.sin(a1) * R * 0.55];
+    quad(rim0, rim1, mid1, mid0, col, [0, 1, 0]);
+    quad(mid0, mid1, [0, topY, 0], [0, topY, 0], col, [0, 1, 0]);
+    // Suspension line as a thin dark quad from rim to crate corner.
+    const cx = Math.sign(Math.cos(a0)) * s, cz = Math.sign(Math.sin(a0)) * s;
+    quad(rim0, [rim0[0] + 0.12, rimY, rim0[2]], [cx, h, cz], [cx, h, cz], [0.12, 0.10, 0.10], [0, 0, 1]);
+  }
+  return new Float32Array(verts);
+}

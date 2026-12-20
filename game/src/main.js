@@ -4,7 +4,8 @@
 // screenshots, ?audit=1 runs the 8-point technical audit into the page.
 
 import { COURSE, shotPreset } from './config.js';
-import { buildAircraftMesh, buildBlobShadowMesh, buildPropDiscMesh, buildPropellerMesh, buildRingMesh } from './aircraft.js';
+import { buildAircraftMesh, buildBlobShadowMesh, buildCrateMesh, buildPropDiscMesh, buildPropellerMesh, buildRingMesh } from './aircraft.js';
+import { CARGO_ZONES, THERMALS, dropCargo, newMissions, stepCargo } from './missions.js';
 import { FlightAudio } from './audio.js';
 import { drawHud } from './hud.js';
 import { Input } from './input.js';
@@ -32,8 +33,21 @@ const scene = {
     return { ...r, faceYaw: Math.atan2(-(next.x - r.x), -(next.z - r.z)) };
   }),
   ringMeshes: COURSE.rings.map((r) => renderer.upload(buildRingMesh(r.r))),
+  zoneMesh: renderer.upload(buildRingMesh(1, 0.045)),
+  crateMesh: renderer.upload(buildCrateMesh()),
+  cargoZones: CARGO_ZONES,
+  thermals: THERMALS,
+  crates: [],
   groundAt: terrainHeight,
 };
+let missions = newMissions(preset || {});
+scene.crates = missions.crates;
+scene.heroCamera = params.get('shot') === 'cover';
+if (params.get('shot') === 'cover') {
+  // Frozen courier moment on the cover: one crate already drifting down
+  // toward the harbour target while the pilot threads ring 4.
+  missions.crates.push({ pos: [-712, 82, 118], vel: [4, -6, 2], landed: false, score: 0, zone: 0 });
+}
 
 const input = new Input(glCanvas);
 const audio = new FlightAudio();
@@ -79,6 +93,8 @@ function announce(message, seconds = 4) {
 
 function restart() {
   flight = newFlight(COURSE.start);
+  missions = newMissions();
+  scene.crates = missions.crates;
   lastRing = 0;
   lastState = flight.state;
   mode = 'playing';
@@ -94,6 +110,10 @@ input.onAction = (code) => {
   if (code === 'KeyC') {
     camera = camera === 'chase' ? 'cockpit' : 'chase';
     announce(camera === 'cockpit' ? 'COCKPIT CAMERA' : 'CHASE CAMERA', 2);
+  } else if (code === 'KeyB' && mode === 'playing') {
+    const crate = dropCargo(missions, flight);
+    flight.cargoLeft = missions.cargoLeft;
+    announce(crate ? `MAIL AWAY — ${missions.cargoLeft} CRATES LEFT` : 'NO CRATES LEFT', 2.5);
   } else if (code === 'KeyR') {
     restart();
   } else if (code === 'KeyM') {
@@ -132,6 +152,14 @@ function frame(now) {
       }
     } else {
       stepFlight(flight, input.read(), dt);
+      const gained = stepCargo(missions, flight, dt, terrainHeight);
+      if (gained > 0) {
+        flight.score += gained;
+        flight.delivered = missions.delivered;
+        popup = { text: `+${gained} MAIL`, until: performance.now() / 1000 + 1.8 };
+        audio.chime(false);
+        announce(gained >= 250 ? 'MAIL DELIVERED — VILLAGE CHEERS' : 'CRATE DOWN NEAR THE RING', 3);
+      }
     }
     if (flight.ring !== lastRing) {
       spawnRingBurst(lastRing);

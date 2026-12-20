@@ -7,6 +7,7 @@
 
 import { COURSE } from './config.js';
 import { headingDeg } from './math3d.js';
+import { CARGO_ZONES, THERMALS, dropCargo, newMissions, stepCargo, thermalLiftAt } from './missions.js';
 import { autopilotInput, judgeLanding, newFlight, stepFlight } from './physics.js';
 import { terrainHeight } from './terrain.js';
 
@@ -94,6 +95,22 @@ export function runAudit() {
   const stepMs = (performance.now() - t0) / 3600;
   check('8-robustness', diver.state !== 'flying' && minClearance > -0.01 && stepMs < 0.5,
     `dive ended ${diver.state}, min clearance ${minClearance.toFixed(2)} m, physics step ${stepMs.toFixed(3)} ms`);
+
+  // (9) Courier missions: a crate dropped over a target ring lands and
+  // scores, crates are finite, and a thermal core lifts harder than its rim.
+  const zone = CARGO_ZONES[0];
+  const carrier = newFlight({ x: zone.x - 60, y: 130, z: zone.z, yaw: Math.PI / 2, speed: 30, throttle: 0.6 });
+  const missions = newMissions();
+  const crate = dropCargo(missions, carrier);
+  let gained = 0;
+  for (let t = 0; t < 40 && crate && !crate.landed; t += 1 / 60) {
+    gained += stepCargo(missions, carrier, 1 / 60, terrainHeight);
+  }
+  const coreLift = thermalLiftAt([THERMALS[0].x, 150, THERMALS[0].z]);
+  const rimLift = thermalLiftAt([THERMALS[0].x + THERMALS[0].r * 0.9, 150, THERMALS[0].z]);
+  check('9-courier-thermals',
+    crate && crate.landed && gained >= 80 && missions.cargoLeft === 2 && coreLift > rimLift && rimLift >= 0,
+    `crate landed score ${gained}, cargo left ${missions.cargoLeft}, thermal core ${coreLift.toFixed(1)} m/s vs rim ${rimLift.toFixed(1)} m/s`);
 
   return results;
 }

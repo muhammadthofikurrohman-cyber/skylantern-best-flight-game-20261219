@@ -5,6 +5,7 @@
 
 import { COURSE, TUNING } from './config.js';
 import { clamp, forwardFrom, wrapAngle } from './math3d.js';
+import { thermalLiftAt } from './missions.js';
 import { terrainHeight } from './terrain.js';
 
 export function newFlight(preset = COURSE.start) {
@@ -23,6 +24,10 @@ export function newFlight(preset = COURSE.start) {
     state: preset.state || 'flying', // flying | landed | crashed | finished
     message: preset.message || '',
     stall: false,
+    cargoLeft: preset.cargoLeft ?? 3,
+    delivered: preset.delivered ?? 0,
+    inThermal: false,
+    thermalLift: 0,
     // Initial crosswind matches stepFlight's gust formula at preset time,
     // so deterministic shots show the same wind chip as live flight.
     wind: (() => {
@@ -99,7 +104,11 @@ export function stepFlight(s, input, dt) {
   const fwd = forwardFrom(s.yaw, s.pitch);
   const prev = [...s.pos];
   s.pos[0] += (fwd[0] * s.speed + s.wind[0]) * dt;
-  s.pos[1] += (fwd[1] * s.speed - sink) * dt;
+  // Dawn thermals: rising air over sun-warmed slopes lifts the whole
+  // airframe, so a pilot low on fuel can climb for free inside a column.
+  s.thermalLift = thermalLiftAt(s.pos);
+  s.inThermal = s.thermalLift > 1.2;
+  s.pos[1] += (fwd[1] * s.speed - sink + s.thermalLift) * dt;
   s.pos[2] += (fwd[2] * s.speed + s.wind[1]) * dt;
   s.verticalSpeed = dt > 0 ? (s.pos[1] - prev[1]) / dt : 0;
   s.pos[1] = Math.min(s.pos[1], 620);

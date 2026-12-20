@@ -33,7 +33,7 @@ export const PALETTE = {
   forest: [0.14, 0.48, 0.24],
   rock: [0.45, 0.38, 0.38],
   snow: [0.98, 0.92, 0.90],
-  ringNext: [1.0, 0.78, 0.20],
+  ringNext: [1.0, 0.60, 0.04],
   ringDone: [0.35, 0.95, 0.55],
   ringWaiting: [0.75, 0.80, 0.95],
 };
@@ -53,7 +53,7 @@ export function shotPreset(name) {
   const presets = {
     // Mid-run cover: three rings banked, approaching ring 4 from the west
     // over turquoise sea with the archipelago and volcano ahead.
-    cover: { x: -900, y: 112, z: 170, yaw: Math.PI / 2, pitch: 0.06, roll: -0.16, speed: 48, throttle: 0.74, ring: 3, score: 750, time: 74, fuel: 352, camera: 'chase', banner: 'RING 4 OF 8 — THREAD THE GOLD RING' },
+    cover: { x: -900, y: 112, z: 170, yaw: Math.PI / 2, pitch: 0.06, roll: -0.16, speed: 48, throttle: 0.74, ring: 3, score: 1000, time: 74, fuel: 352, cargoLeft: 1, delivered: 1, camera: 'chase', banner: 'RING 4 OF 8 — MAIL AWAY, THREAD THE GOLD RING' },
     rings: { x: -330, y: 158, z: -120, yaw: -0.85, pitch: 0.03, roll: -0.42, speed: 52, throttle: 0.8, ring: 2, time: 48, fuel: 386, camera: 'chase', banner: 'RING 3 OF 8 — BANK LEFT OVER THE RIDGE' },
     cockpit: { x: 250, y: 128, z: 210, yaw: 2.28, pitch: -0.02, roll: 0.1, speed: 48, throttle: 0.7, ring: 6, time: 96, fuel: 330, camera: 'cockpit', banner: 'RING 7 OF 8 — INSTRUMENTS LIT, STRIP IN SIGHT' },
     landing: { x: 0, y: 72, z: 575, yaw: 0, pitch: -0.12, roll: 0, speed: 34, throttle: 0.38, ring: 8, time: 132, fuel: 318, camera: 'chase', banner: 'FINAL — LAND ON THE RUNWAY' },

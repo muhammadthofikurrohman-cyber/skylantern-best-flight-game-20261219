@@ -4,7 +4,7 @@
 
 import { PALETTE } from './config.js';
 import {
-  aircraftMatrix, mat4LookAt, mat4Multiply, mat4Perspective, mat4RotateY,
+  aircraftMatrix, mat4LookAt, mat4Multiply, mat4Perspective, mat4RotateX, mat4RotateY,
   mat4Scale, mat4Translate, transformPoint,
 } from './math3d.js';
 
@@ -187,7 +187,10 @@ export class Renderer {
       // Chase: close behind the tail so the plane reads as the hero of
       // the frame (~28% of frame width), aligned with flight direction,
       // looking slightly up so dawn sky and the gold ring fill the top.
-      eye = transformPoint(m, [0, 4.4, 29]);
+      // Cover hero framing: slight three-quarter rear view so fuselage,
+      // canopy, wing taper and tail read as a real aeroplane, not a flat
+      // rear silhouette; live chase stays centred behind the tail.
+      eye = transformPoint(m, scene.heroCamera ? [8.5, 5.4, 26] : [0, 4.4, 29]);
       center = transformPoint(m, [0, 9.5, -40]);
       const rolledUp = transformPoint(m, [0, 10, 0]).map((v, i) => v - flight.pos[i]);
       up = [rolledUp[0] * 0.35, 10 + rolledUp[1] * 0.2, rolledUp[2] * 0.35];
@@ -215,6 +218,7 @@ export class Renderer {
     this.drawSky(sunScreenX);
 
     this.drawMesh(scene.world, viewProj, mat4Translate(0, 0, 0));
+    this.drawMissions(scene, flight, viewProj, time);
     this.drawRings(scene, flight, viewProj, time);
     if (cameraMode !== 'cockpit') {
       // Slight emissive rim so the wings never merge into the green below.
@@ -272,6 +276,53 @@ export class Renderer {
       gl.disable(gl.BLEND);
     }
     return { eye, viewProj };
+  }
+
+  // Courier layer: lit cargo target rings on the ground, spiral thermal
+  // columns a pilot can ride for free lift, and falling mail crates
+  // under striped canopies. All procedural, same one-shader pipeline.
+  drawMissions(scene, flight, viewProj, time) {
+    const gl = this.gl;
+    if (scene.cargoZones && scene.zoneMesh) {
+      for (const zone of scene.cargoZones) {
+        const ground = Math.max(scene.groundAt(zone.x, zone.z), 0);
+        const pulse = 1 + Math.sin(time * 2.6) * 0.03;
+        for (const [scale, tint, glow] of [[1, [0.10, 0.95, 0.80], 0.75], [0.32, [1.0, 0.35, 0.25], 0.85]]) {
+          let model = mat4Translate(zone.x, ground + 2.2, zone.z);
+          model = mat4Multiply(model, mat4RotateX(Math.PI / 2));
+          model = mat4Multiply(model, mat4Scale(zone.r * scale * pulse, zone.r * scale * pulse, 1));
+          this.drawMesh(scene.zoneMesh, viewProj, model, tint, glow);
+        }
+      }
+    }
+    if (scene.thermals && scene.zoneMesh) {
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.depthMask(false);
+      for (const t of scene.thermals) {
+        const ground = Math.max(scene.groundAt(t.x, t.z), 0);
+        for (let i = 0; i < 5; i++) {
+          const frac = ((time * 0.07 + i / 5) % 1);
+          const y = ground + 14 + frac * 230;
+          const r = t.r * (0.30 + frac * 0.28);
+          let model = mat4Translate(t.x, y, t.z);
+          model = mat4Multiply(model, mat4RotateX(Math.PI / 2));
+          model = mat4Multiply(model, mat4RotateY(time * 0.5 + i));
+          model = mat4Multiply(model, mat4Scale(r, r, 1));
+          this.drawMesh(scene.zoneMesh, viewProj, model, [1.0, 0.82, 0.45], 0.35, 0.07 * (1 - frac));
+        }
+      }
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+    }
+    if (scene.crates && scene.crateMesh) {
+      for (const crate of scene.crates) {
+        let model = mat4Translate(crate.pos[0], crate.pos[1], crate.pos[2]);
+        model = mat4Multiply(model, mat4RotateY(time * 0.4));
+        model = mat4Multiply(model, mat4Scale(1.5, 1.5, 1.5));
+        this.drawMesh(scene.crateMesh, viewProj, model, [1, 1, 1], 0.12);
+      }
+    }
   }
 
   // Ring-pass burst: small gold/teal sparks thrown from the hoop centre.

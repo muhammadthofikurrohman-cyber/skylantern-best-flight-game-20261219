@@ -50,7 +50,7 @@ export function drawHud(canvas, flight, ui) {
   drawReticle(ctx, W, H, flight, u);
   if (!ui.title) {
     // Control hints on a dark pill at >=14 px so they survive bright terrain.
-    const hint = 'ARROWS pitch/bank · W/S throttle · A/D rudder · C camera · R restart';
+    const hint = 'ARROWS pitch/bank · W/S throttle · B drop mail · C camera · R restart';
     ctx.font = `600 ${15 * u}px system-ui, sans-serif`;
     const hw = ctx.measureText(hint).width + 36 * u;
     panel(ctx, W / 2 - hw / 2, H - 118 * u, hw, 28 * u, 14 * u);
@@ -73,11 +73,11 @@ export function drawHud(canvas, flight, ui) {
 function drawTopBar(ctx, W, flight, ui, u) {
   panel(ctx, 18 * u, 16 * u, 330 * u, 64 * u);
   text(ctx, 'SKYLANTERN', 36 * u, 38 * u, 25 * u, GOLD, 'left', 800);
-  text(ctx, 'DAWN RING RUN · CROSSWIND · GRADED LANDING', 36 * u, 63 * u, 14 * u, DIM, 'left', 600);
+  text(ctx, 'COURIER · RINGS · MAIL DROPS · THERMALS', 36 * u, 63 * u, 14 * u, DIM, 'left', 600);
   const mins = Math.floor(flight.time / 60), secs = Math.floor(flight.time % 60);
   panel(ctx, W - 348 * u, 16 * u, 330 * u, 64 * u);
   text(ctx, `SCORE ${flight.score}`, W - 36 * u, 38 * u, 25 * u, INK, 'right', 800);
-  text(ctx, `TIME ${mins}:${String(secs).padStart(2, '0')}   RINGS ${Math.min(flight.ring, 8)}/8`,
+  text(ctx, `TIME ${mins}:${String(secs).padStart(2, '0')}  RINGS ${Math.min(flight.ring, 8)}/8  MAIL ${flight.delivered || 0}/3`,
     W - 36 * u, 63 * u, 16 * u, DIM, 'right', 600);
   if (ui.cameraLabel) {
     text(ctx, ui.cameraLabel, W / 2, 30 * u, 15 * u, DIM, 'center', 600);
@@ -113,6 +113,19 @@ function drawCompass(ctx, W, flight, u) {
     const cw = ctx.measureText(label).width + 24 * u;
     panel(ctx, W / 2 - cw / 2, y + 72 * u, cw, 24 * u, 12 * u);
     text(ctx, label, W / 2, y + 88 * u, 13 * u, TEAL, 'center', 700);
+    // Courier + thermal chips flank the wind readout: crates remaining
+    // (B to drop) and live lift when riding a thermal column.
+    const cargo = `MAIL ${flight.cargoLeft ?? 3} · B DROP`;
+    ctx.font = `700 ${13 * u}px system-ui, sans-serif`;
+    const kw = ctx.measureText(cargo).width + 24 * u;
+    panel(ctx, W / 2 - cw / 2 - kw - 8 * u, y + 72 * u, kw, 24 * u, 12 * u);
+    text(ctx, cargo, W / 2 - cw / 2 - kw / 2 - 8 * u, y + 88 * u, 13 * u, GOLD, 'center', 700);
+    if (flight.inThermal) {
+      const lift = `THERMAL +${flight.thermalLift.toFixed(1)} M/S`;
+      const lw = ctx.measureText(lift).width + 24 * u;
+      panel(ctx, W / 2 + cw / 2 + 8 * u, y + 72 * u, lw, 24 * u, 12 * u);
+      text(ctx, lift, W / 2 + cw / 2 + 8 * u + lw / 2, y + 88 * u, 13 * u, '#ffb35c', 'center', 700);
+    }
   }
 }
 
